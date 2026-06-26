@@ -36,6 +36,9 @@ class Settings:
     affiliate_api_key: str | None
     # LLM (Kaizen auto-tag / styling). Model names from env, never hardcoded.
     llm_model: str | None
+    # Auth: JWT signing secret (HS256). None until provisioned — the auth layer
+    # raises a clear error rather than signing tokens with a weak/absent secret.
+    jwt_secret: str | None
 
     @property
     def has_render(self) -> bool:
@@ -56,4 +59,5 @@ def load_settings() -> Settings:
         affiliate_provider=_get("AFFILIATE_PROVIDER"),
         affiliate_api_key=_get("AFFILIATE_API_KEY"),
         llm_model=_get("DEFAULT_LLM_MODEL"),
+        jwt_secret=_get("JWT_SECRET_KEY"),
     )

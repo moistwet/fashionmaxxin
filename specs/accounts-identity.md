@@ -8,9 +8,9 @@ the access-control layer.
 
 - **User** — `id`, `email`, `auth_provider`, `created_at`, `status`.
 - **Session** — issued on login; expiry; device binding.
-- **ConsentState** — per-user record of: body-data storage consent, model-training
-  opt-in (default **false**), marketing opt-in. Each consent carries
-  `granted_at` / `revoked_at`.
+- **ConsentState** — per-user record of three opt-ins, each default **false**:
+  body-data storage consent, model-training opt-in, marketing opt-in. A coarse
+  last-changed timestamp is recorded per record.
 
 ## Flows
 

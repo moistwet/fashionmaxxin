@@ -52,9 +52,12 @@ def _consent_state() -> kailash.ModelDefinition:
     m = kailash.ModelDefinition("ConsentState", "consent_states")
     m.field("id", _INT(), primary_key=True)
     m.field("user_id", _INT(), required=True, unique=True, index=True)  # 1-1 User
-    # Training opt-in defaults OFF (specs/accounts-identity.md consent default).
+    # All consent opt-ins default OFF (specs/accounts-identity.md consent default).
+    # Per-consent granted_at/revoked_at audit history is a W1-26 privacy concern;
+    # auto_timestamps gives a coarse last-changed time here.
     m.field("training_opt_in", _BOOL(), default_value=False)
     m.field("body_data_consent", _BOOL(), default_value=False)
+    m.field("marketing_opt_in", _BOOL(), default_value=False)
     m.auto_timestamps()
     return m
 
