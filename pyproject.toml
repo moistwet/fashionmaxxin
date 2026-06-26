@@ -71,6 +71,11 @@ exclude = ["tests*", ".*", "__pycache__*"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+markers = [
+    "integration: Tier-2 integration test against real infrastructure (no mocking)",
+    "e2e: Tier-3 end-to-end test; every write verified with a read-back",
+    "regression: pins a fixed bug; never deleted",
+]
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]

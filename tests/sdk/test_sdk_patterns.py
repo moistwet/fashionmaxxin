@@ -35,8 +35,9 @@ tests_failed = 0
 tests_skipped = 0
 
 
-def test(name):
-    """Test decorator"""
+def _run_case(name):
+    """Inline check decorator (renamed from `test` so pytest does not collect it
+    as a test expecting a `name` fixture — this file is a standalone runner)."""
 
     def decorator(fn):
         def wrapper():
@@ -66,31 +67,31 @@ def test_core_sdk_patterns():
     """Test Core SDK patterns documented in 01-core-sdk skill."""
     print("\nCore SDK Pattern Tests:")
 
-    @test("Import kailash module")
+    @_run_case("Import kailash module")
     def _():
         assert kailash is not None
 
     _()
 
-    @test("kailash.WorkflowBuilder exists")
+    @_run_case("kailash.WorkflowBuilder exists")
     def _():
         assert kailash.WorkflowBuilder is not None
 
     _()
 
-    @test("kailash.Runtime exists")
+    @_run_case("kailash.Runtime exists")
     def _():
         assert kailash.Runtime is not None
 
     _()
 
-    @test("kailash.NodeRegistry exists")
+    @_run_case("kailash.NodeRegistry exists")
     def _():
         assert kailash.NodeRegistry is not None
 
     _()
 
-    @test("Create workflow with 3-param add_node")
+    @_run_case("Create workflow with 3-param add_node")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -100,7 +101,7 @@ def test_core_sdk_patterns():
 
     _()
 
-    @test("Create connection with 4-param connect")
+    @_run_case("Create connection with 4-param connect")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -112,7 +113,7 @@ def test_core_sdk_patterns():
 
     _()
 
-    @test("Execute workflow with kailash.Runtime")
+    @_run_case("Execute workflow with kailash.Runtime")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -129,7 +130,7 @@ def test_core_sdk_patterns():
 
     _()
 
-    @test("kailash.Runtime returns dict with results and run_id")
+    @_run_case("kailash.Runtime returns dict with results and run_id")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -157,7 +158,7 @@ def test_runtime_configuration():
     """Test runtime configuration options documented in CLAUDE.md."""
     print("\nRuntime Configuration Tests:")
 
-    @test("kailash.Runtime can be instantiated")
+    @_run_case("kailash.Runtime can be instantiated")
     def _():
         reg = kailash.NodeRegistry()
         rt = kailash.Runtime(reg)
@@ -175,7 +176,7 @@ def test_node_patterns():
     """Test node patterns documented in 08-nodes-reference skill."""
     print("\nNode Pattern Tests:")
 
-    @test("EmbeddedPythonNode exists")
+    @_run_case("EmbeddedPythonNode exists")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -185,7 +186,7 @@ def test_node_patterns():
 
     _()
 
-    @test("SwitchNode exists")
+    @_run_case("SwitchNode exists")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -197,7 +198,7 @@ def test_node_patterns():
 
     _()
 
-    @test("HTTPRequestNode exists")
+    @_run_case("HTTPRequestNode exists")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -207,7 +208,7 @@ def test_node_patterns():
 
     _()
 
-    @test("EmbeddedPythonNode can execute")
+    @_run_case("EmbeddedPythonNode can execute")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -231,7 +232,7 @@ def test_workflow_builder_features():
     """Test kailash.WorkflowBuilder features."""
     print("\nWorkflowBuilder Feature Tests:")
 
-    @test("kailash.WorkflowBuilder.build() returns workflow object")
+    @_run_case("kailash.WorkflowBuilder.build() returns workflow object")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -241,7 +242,7 @@ def test_workflow_builder_features():
 
     _()
 
-    @test("Multiple nodes can be added")
+    @_run_case("Multiple nodes can be added")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
@@ -253,7 +254,7 @@ def test_workflow_builder_features():
 
     _()
 
-    @test("Connections create data flow")
+    @_run_case("Connections create data flow")
     def _():
         reg = kailash.NodeRegistry()
         builder = kailash.WorkflowBuilder()
