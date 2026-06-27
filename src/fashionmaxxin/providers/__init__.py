@@ -16,6 +16,8 @@ from .base import (
     RenderProviderNotConfigured,
     RenderResult,
 )
+from .measurement_selfreport import SelfReportMeasurementProvider
+from .selection import select_measurement_provider
 
 __all__ = [
     "MeasurementEstimate",
@@ -24,4 +26,6 @@ __all__ = [
     "RenderProvider",
     "RenderProviderNotConfigured",
     "RenderResult",
+    "SelfReportMeasurementProvider",
+    "select_measurement_provider",
 ]
