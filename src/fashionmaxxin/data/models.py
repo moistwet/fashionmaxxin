@@ -108,9 +108,13 @@ def _closet_item() -> kailash.ModelDefinition:
     m.field("color", _TEXT(), nullable=True)
     m.field("brand", _TEXT(), nullable=True)
     m.field("fabric", _TEXT(), nullable=True)
+    m.field("size_label", _TEXT(), nullable=True)  # brand+size; a known-fitting ref (fit-sizing.md)
     m.field("image_ref", _TEXT(), nullable=True)
     m.field("tag_confidence", _REAL(), default_value=0.0)  # auto-tag confidence
     m.field("tag_status", _TEXT(), default_value="pending")  # pending|confirmed|low_confidence
+    # active | archived | listed_for_resale (specs/digital-closet.md ClosetItem.status).
+    # listed_for_resale is set by the W3 resale flow; W1 closet uses active|archived.
+    m.field("status", _TEXT(), default_value="active", index=True)
     m.auto_timestamps()
     return m
 
