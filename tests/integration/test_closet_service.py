@@ -54,6 +54,17 @@ def test_add_item_rejects_out_of_range_confidence(svc):
         svc.add_item(1, category="top", tag_confidence=1.5)
 
 
+@pytest.mark.integration
+@pytest.mark.regression
+def test_tag_status_validated_against_allowlist(svc):
+    # Reviewer MED: tag_status must be allowlisted like category, not free text.
+    with pytest.raises(InvalidClosetInput):
+        svc.add_item(1, category="top", tag_status="garbage")
+    item = svc.add_item(1, category="top", tag_status="pending")  # valid
+    with pytest.raises(InvalidClosetInput):
+        svc.update_item(1, item["id"], tag_status="nope")
+
+
 # --- browse / filter --------------------------------------------------------
 
 @pytest.mark.integration

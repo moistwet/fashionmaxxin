@@ -30,6 +30,9 @@ CATEGORIES = frozenset(
 _STATUS_ACTIVE = "active"
 _STATUS_ARCHIVED = "archived"
 _TAG_CONFIRMED = "confirmed"
+# Auto-tag lifecycle (specs/digital-closet.md auto-tag contract). The W1-09/10
+# auto-tag path writes pending/low_confidence; manual entry is confirmed.
+TAG_STATUSES = frozenset({"pending", "confirmed", "low_confidence"})
 
 # Attributes a user may set/edit on an item (excludes id/user_id/timestamps).
 _EDITABLE_TEXT = ("color", "brand", "fabric", "size_label", "image_ref")
@@ -54,6 +57,14 @@ def _validate_category(category: object) -> str:
             f"unknown category {cat!r}; expected one of {sorted(CATEGORIES)}"
         )
     return cat
+
+
+def _validate_tag_status(value: object) -> str:
+    if not isinstance(value, str) or value not in TAG_STATUSES:
+        raise InvalidClosetInput(
+            f"tag_status must be one of {sorted(TAG_STATUSES)} (got {value!r})"
+        )
+    return value
 
 
 def _validate_confidence(value: object) -> float:
@@ -96,7 +107,7 @@ class ClosetService:
             "size_label": _clean_str(size_label),
             "image_ref": _clean_str(image_ref),
             "tag_confidence": _validate_confidence(tag_confidence),
-            "tag_status": tag_status,
+            "tag_status": _validate_tag_status(tag_status),
             "status": _STATUS_ACTIVE,
         }
         item = self._express.create("ClosetItem", fields)
@@ -152,7 +163,7 @@ class ClosetService:
             elif key in _EDITABLE_TEXT:
                 updates[key] = _clean_str(value)
             elif key == "tag_status":
-                updates["tag_status"] = value
+                updates["tag_status"] = _validate_tag_status(value)
             elif key == "tag_confidence":
                 updates["tag_confidence"] = _validate_confidence(value)
             else:
