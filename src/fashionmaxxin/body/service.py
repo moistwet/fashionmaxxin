@@ -38,12 +38,29 @@ logger = logging.getLogger(__name__)
 _HEIGHT_CM_MIN, _HEIGHT_CM_MAX = 50.0, 272.0  # 272 = tallest recorded human
 _WEIGHT_KG_MIN, _WEIGHT_KG_MAX = 20.0, 500.0
 _MEASUREMENT_CM_MIN, _MEASUREMENT_CM_MAX = 1.0, 300.0
+_USUAL_SIZE_MAX_LEN = 64  # e.g. "Uniqlo M" / "32x34" — a label, not free text
 
 # A user-entered measurement is the strongest self-report signal short of a
 # tailor — authoritative over any derived estimate (specs/body-profile.md path 3).
 _MANUAL_CONFIDENCE = 0.9
 _SOURCE_SELF_REPORT = "self_report"
 _SOURCE_MANUAL = "manual"
+
+
+def _clean_usual_size(value: object) -> str | None:
+    """Validate the optional usual-size label: a short string or None."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise InvalidMeasurementInput("usual_size must be a string")
+    stripped = value.strip()
+    if not stripped:
+        return None
+    if len(stripped) > _USUAL_SIZE_MAX_LEN:
+        raise InvalidMeasurementInput(
+            f"usual_size must be at most {_USUAL_SIZE_MAX_LEN} characters"
+        )
+    return stripped
 
 
 def _require_in_range(name: str, value: float, lo: float, hi: float) -> float:
@@ -87,6 +104,7 @@ class BodyProfileService:
         """
         height_cm = _require_in_range("height_cm", height_cm, _HEIGHT_CM_MIN, _HEIGHT_CM_MAX)
         weight_kg = _require_in_range("weight_kg", weight_kg, _WEIGHT_KG_MIN, _WEIGHT_KG_MAX)
+        usual_size = _clean_usual_size(usual_size)
 
         estimate = self._provider.estimate(
             self_report={"height_cm": height_cm, "weight_kg": weight_kg}
@@ -104,18 +122,21 @@ class BodyProfileService:
                     "source": _SOURCE_SELF_REPORT,
                 },
             )
+            new_version = int(record.get("version", 1))
         else:
-            self._express.update(
-                "BodyProfile",
-                record["id"],
-                {
-                    "height_cm": height_cm,
-                    "weight_kg": weight_kg,
-                    "usual_size": usual_size,
-                    "source": _SOURCE_SELF_REPORT,
-                    "version": int(record.get("version", 1)) + 1,
-                },
-            )
+            new_version = int(record.get("version", 1)) + 1
+            update_fields = {
+                "height_cm": height_cm,
+                "weight_kg": weight_kg,
+                "source": _SOURCE_SELF_REPORT,
+                "version": new_version,
+            }
+            # Preserve-on-omit: a re-derivation that doesn't re-supply usual_size
+            # keeps the stored label, symmetric with manual-measurement preservation
+            # (only overwrite when a new value is actually provided).
+            if usual_size is not None:
+                update_fields["usual_size"] = usual_size
+            self._express.update("BodyProfile", record["id"], update_fields)
 
         profile_id = record["id"]
         existing = self._measurement_rows(profile_id)
@@ -145,7 +166,7 @@ class BodyProfileService:
             "body_profile.self_report",
             extra={
                 "user_id": user_id,
-                "version": self._profile_record(user_id)["version"],
+                "version": new_version,
                 "measurements_derived": derived,
                 "source": _SOURCE_SELF_REPORT,
             },

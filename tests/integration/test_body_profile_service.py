@@ -49,6 +49,27 @@ def test_self_report_read_back_matches_write(svc):
 
 
 @pytest.mark.integration
+@pytest.mark.regression
+def test_usual_size_preserved_on_rederivation_without_it(svc):
+    # Reviewer LOW: a re-derivation that omits usual_size must NOT silently clear
+    # the stored label (symmetric with manual-measurement preservation).
+    svc.create_or_update_from_self_report(
+        user_id=11, height_cm=175, weight_kg=70, usual_size="Uniqlo M"
+    )
+    assert svc.get_profile_record(11)["usual_size"] == "Uniqlo M"
+    svc.create_or_update_from_self_report(user_id=11, height_cm=176, weight_kg=71)
+    assert svc.get_profile_record(11)["usual_size"] == "Uniqlo M"  # preserved
+
+
+@pytest.mark.integration
+def test_usual_size_length_capped(svc):
+    with pytest.raises(InvalidMeasurementInput):
+        svc.create_or_update_from_self_report(
+            user_id=12, height_cm=175, weight_kg=70, usual_size="x" * 65
+        )
+
+
+@pytest.mark.integration
 def test_profile_record_exposes_version_for_pinning(svc):
     svc.create_or_update_from_self_report(user_id=3, height_cm=175, weight_kg=70)
     record = svc.get_profile_record(3)
