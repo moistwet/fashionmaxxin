@@ -156,6 +156,18 @@ def test_fit_recommend_rejects_bad_size_chart(api):
 
 
 @pytest.mark.integration
+@pytest.mark.regression
+def test_fit_recommend_rejects_non_dict_dimensions(api):
+    # Security MEDIUM-1: a non-dict `dimensions` must raise ApiInvalidInput (clean
+    # 400), not an uncaught AttributeError (500).
+    token = _token(api)
+    api.update_profile(token, height_cm=178, weight_kg=75)
+    bad = {"brand": "X", "sizes": [{"label": "M", "dimensions": ["chest"]}]}
+    with pytest.raises(ApiInvalidInput):
+        api.fit_recommend(token, garment_ref="cat:1", size_chart=bad)
+
+
+@pytest.mark.integration
 def test_correct_measurement_rejects_bad_point(api):
     token = _token(api)
     api.update_profile(token, height_cm=178, weight_kg=75)

@@ -67,7 +67,10 @@ def _parse_size_chart(payload: object) -> SizeChart:
         if not isinstance(s, dict) or not s.get("label"):
             raise ApiInvalidInput("each size needs a label")
         dims: dict[FitPoint, GarmentDimension] = {}
-        for point_str, d in (s.get("dimensions") or {}).items():
+        dims_in = s.get("dimensions") or {}
+        if not isinstance(dims_in, dict):
+            raise ApiInvalidInput("size_chart.sizes[].dimensions must be an object")
+        for point_str, d in dims_in.items():
             point = _parse_enum(FitPoint, point_str, "dimension point")
             try:
                 dims[point] = GarmentDimension(point, float(d["min_cm"]), float(d["max_cm"]))
