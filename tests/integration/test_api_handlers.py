@@ -64,7 +64,7 @@ def test_build_app_registers_all_handlers():
     df = build_dataflow("sqlite::memory:")
     try:
         app = build_app(df, settings=_settings())
-        assert app.handler_count == 17
+        assert app.handler_count == 19
         names = {h["name"] for h in app.get_registered_handlers()}
         assert {"health", "signup", "login", "get_profile", "closet_add", "fit_recommend"} <= names
     finally:

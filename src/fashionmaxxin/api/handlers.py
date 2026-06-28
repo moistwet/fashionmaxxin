@@ -24,6 +24,7 @@ from ..body.service import BodyProfileService
 from ..closet.service import ClosetService
 from ..data import health_report
 from ..fit.service import FitService
+from ..privacy.service import PrivacyService
 from ..fit.types import (
     FitPoint,
     FitPreference,
@@ -112,6 +113,7 @@ class ApiHandlers:
         self._body = BodyProfileService(dataflow)
         self._closet = ClosetService(dataflow)
         self._fit = FitService(dataflow, body_service=self._body)
+        self._privacy = PrivacyService(dataflow)
 
     # --- auth ---------------------------------------------------------------
 
@@ -283,3 +285,14 @@ class ApiHandlers:
     def fit_list(self, token: str) -> dict:
         recs = self._fit.list_for_user(self._require_user(token))
         return {"recommendations": recs, "count": len(recs)}
+
+    # --- privacy / data rights ---------------------------------------------
+
+    def privacy_export(self, token: str) -> dict:
+        """Export everything stored about the caller (GDPR access right)."""
+        return self._privacy.export_my_data(self._require_user(token))
+
+    def privacy_delete_body_data(self, token: str) -> dict:
+        """Delete all of the caller's body data immediately + irreversibly,
+        cascading to fit recommendations and the render cache."""
+        return {"deleted": self._privacy.delete_body_data(self._require_user(token))}

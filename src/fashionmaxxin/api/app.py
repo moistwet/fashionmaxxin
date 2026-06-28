@@ -38,6 +38,8 @@ _HANDLER_SPECS = [
     ("closet_delete", "closet_delete", "Permanently delete a closet item."),
     ("fit_recommend", "fit_recommend", "Recommend a size for a garment vs the body profile."),
     ("fit_list", "fit_list", "List the user's persisted fit recommendations."),
+    ("privacy_export", "privacy_export", "Export everything stored about the caller."),
+    ("privacy_delete_body_data", "privacy_delete_body_data", "Delete all body data + derived artifacts."),
 ]
 
 
