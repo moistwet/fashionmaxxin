@@ -8,15 +8,30 @@ cross-cutting: one deployment). Run with `build_app().start()`.
 
 from __future__ import annotations
 
+import functools
 import logging
 
 import kailash
 from kailash.nexus import NexusApp, NexusConfig
 
 from ..data import build_dataflow
+from ..observability import configure_logging, new_correlation_id
 from .handlers import ApiHandlers
 
 logger = logging.getLogger(__name__)
+
+
+def _with_correlation(name, func):
+    """Wrap a handler so each call gets a fresh correlation_id bound for its scope
+    (rules/observability.md Rule 2 — every log line in the call carries the id)."""
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        new_correlation_id()
+        return func(*args, **kwargs)
+
+    wrapper.__name__ = name
+    return wrapper
 
 # (handler_name, ApiHandlers method, description). Public handlers take no token;
 # protected handlers take a session token as their first parameter.
@@ -56,6 +71,7 @@ def build_app(
         from ..config import load_settings
 
         settings = load_settings()
+    configure_logging()  # structured JSON logs + correlation-id support (W1-25)
     if dataflow is None:
         dataflow = build_dataflow(settings.database_url)
 
@@ -63,9 +79,8 @@ def build_app(
     app = NexusApp(config=NexusConfig())
 
     for name, method_name, description in _HANDLER_SPECS:
-        app.register_handler(
-            name, getattr(handlers, method_name), description=description, auto_params=True
-        )
+        bound = _with_correlation(method_name, getattr(handlers, method_name))
+        app.register_handler(name, bound, description=description, auto_params=True)
 
     # Hardening (specs Nexus security: rate limiting + CORS configured, not open).
     app.add_rate_limit(max_requests=rate_limit_per_min, window_secs=60)
